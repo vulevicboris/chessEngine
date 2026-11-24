@@ -10,3 +10,6 @@ bool ispravanPotezB(char tabla[8][8], int pred, int pkolona, int kred, int kkolo
 bool ispravanPotezQ(char tabla[8][8], int pred, int pkolona, int kred, int kkolona);
 bool ispravanPotezK(char tabla[8][8], int pred, int pkolona, int kred, int kkolona);
 bool jeSah(char tabla[8][8], bool potez);
+bool ispravanPotez(char tabla[8][8], int pred, int pkolona, int kred, int kkolona, bool potez);
+bool jeSahMat(char tabla[8][8], bool potez);
+bool jePat(char tabla[8][8], bool potez);

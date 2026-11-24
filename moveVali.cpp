@@ -1,4 +1,5 @@
 #include "moveVali.h"
+#include "board.h"
 #include <iostream>
 #include <cctype>
 #include <cstdlib>
@@ -312,4 +313,104 @@ bool jeSah(char tabla[8][8], bool potez) { //proverava da li je kralj u sahu
     }
 
     return false;
+}
+
+bool ispravanPotez(char tabla[8][8], int pred, int pkolona, int kred, int kkolona, bool potez) {
+    if (postojiFigura(tabla, pred, pkolona) == false) {
+            return false;
+        }
+        if (istaBoja(tabla, pred, pkolona, kred, kkolona) == true) {
+            return false;
+        }
+        if (ispravanIgrac(tabla, pred, pkolona, potez) == false) {
+            return false;;
+        }
+        if (tabla[pred][pkolona] == 'P' || tabla[pred][pkolona] == 'p') {
+            if (ispravanPotezP(tabla, pred, pkolona, kred, kkolona) == false) {
+                return false;
+            }
+        }
+        if (tabla[pred][pkolona] == 'N' || tabla[pred][pkolona] == 'n') {
+            if (ispravanPotezN(tabla, pred, pkolona, kred, kkolona) == false) {
+                return false;;
+            }
+        }
+        if (tabla[pred][pkolona] == 'R' || tabla[pred][pkolona] == 'r') {
+            if (ispravanPotezR(tabla, pred, pkolona, kred, kkolona) == false) {
+                return false;
+            }
+        }
+        if (tabla[pred][pkolona] == 'B' || tabla[pred][pkolona] == 'b') {
+            if (ispravanPotezB(tabla, pred, pkolona, kred, kkolona) == false) {
+                return false;
+            }
+        }
+        if (tabla[pred][pkolona] == 'Q' || tabla[pred][pkolona] == 'q') {
+            if (ispravanPotezQ(tabla, pred, pkolona, kred, kkolona) == false) {
+                return false;
+            }
+        }
+        if (tabla[pred][pkolona] == 'K' || tabla[pred][pkolona] == 'k') {
+            if (ispravanPotezK(tabla, pred, pkolona, kred, kkolona) == false) {
+                return false;
+            }
+        }
+    if (tabla[kred][kkolona] == 'k' || tabla[kred][kkolona] == 'K') {
+        return false;
+    }
+    return true;
+}
+bool jeSahMat(char tabla[8][8], bool potez) {
+    if (jeSah(tabla, potez) == false) {
+return false;
+    }
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) {
+            for (int k = 0; k < 8; k++) {
+                for (int l = 0; l < 8; l++) {
+                    if (ispravanPotez(tabla, i, j, k, l, potez) == true) {
+                        char staraFigura = tabla[i][j];
+                        char novaFigura = tabla[k][l];
+                        pomeriFiguru(tabla, i, j, k, l);
+                        if (jeSah(tabla, potez) == false) {
+                            tabla[i][j] = staraFigura;
+                            tabla[k][l] = novaFigura;
+                            return false;
+                        }
+                        tabla[i][j] = staraFigura;
+                        tabla[k][l] = novaFigura;
+                    }
+
+                }
+            }
+        }
+    }
+    return true;
+}
+bool jePat(char tabla[8][8], bool potez) {
+    if (jeSah(tabla, potez) == true) {
+        return false;
+    }
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) {
+            for (int k = 0; k < 8; k++) {
+                for (int l = 0; l < 8; l++) {
+                    if (ispravanPotez(tabla, i, j, k, l, potez) == true) {
+                        char staraFigura = tabla[i][j];
+                        char novaFigura = tabla[k][l];
+                        pomeriFiguru(tabla, i, j, k, l);
+                        if (jeSah(tabla, potez) == false) {
+                            tabla[i][j] = staraFigura;
+                            tabla[k][l] = novaFigura;
+                            return false;
+                        }
+                        tabla[i][j] = staraFigura;
+                        tabla[k][l] = novaFigura;
+                    }
+
+                }
+            }
+        }
+    }
+    return true;
 }
