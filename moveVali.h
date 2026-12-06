@@ -11,5 +11,7 @@ bool ispravanPotezQ(char tabla[8][8], int pred, int pkolona, int kred, int kkolo
 bool ispravanPotezK(char tabla[8][8], int pred, int pkolona, int kred, int kkolona);
 bool jeSah(char tabla[8][8], bool potez);
 bool ispravanPotez(char tabla[8][8], int pred, int pkolona, int kred, int kkolona, bool potez);
-bool jeSahMat(char tabla[8][8], bool potez);
-bool jePat(char tabla[8][8], bool potez);
+bool imaLegalnihPoteza(char tabla[8][8], bool potez, int epRed, int epKolona, bool bkp, bool ckp, bool bt1p, bool bt2p, bool ct1p, bool ct2p);
+bool jeSahMat(char tabla[8][8], bool potez, int epRed, int epKolona, bool bkp, bool ckp, bool bt1p, bool bt2p, bool ct1p, bool ct2p);
+bool jePat(char tabla[8][8], bool potez, int epRed, int epKolona, bool bkp, bool ckp, bool bt1p, bool bt2p, bool ct1p, bool ct2p);
+bool rokada(char tabla[8][8], int pred, int pkolona, int kred, int kkolona, bool bkp, bool ckp, bool bt1p, bool bt2p, bool ct1p, bool ct2p);

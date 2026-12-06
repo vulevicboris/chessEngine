@@ -2,6 +2,7 @@
 #include "board.h"
 #include <iostream>
 #include <cctype>
+#include <cmath>
 #include <cstdlib>
 
 bool postojiFigura(char tabla[8][8], int pred, int pkolona) {
@@ -360,57 +361,229 @@ bool ispravanPotez(char tabla[8][8], int pred, int pkolona, int kred, int kkolon
     }
     return true;
 }
-bool jeSahMat(char tabla[8][8], bool potez) {
-    if (jeSah(tabla, potez) == false) {
-return false;
-    }
+
+bool bezbedanPotez(char tabla[8][8], bool potez,
+                  int pred, int pkolona,
+                  int kred, int kkolona,
+                  bool enPassant) {
+
+    char kopija[8][8];
+
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 8; j++) {
+            kopija[i][j] = tabla[i][j];
+        }
+    }
+
+    pomeriFiguru(kopija, pred, pkolona, kred, kkolona);
+
+    if (enPassant) {
+        kopija[pred][kkolona] = '.';
+    }
+
+    return jeSah(kopija, potez) == false;
+}
+
+
+bool imaLegalnihPoteza(char tabla[8][8], bool potez, int epRed, int epKolona, bool bkp, bool ckp, bool bt1p, bool bt2p, bool ct1p, bool ct2p) {
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) {
+
             for (int k = 0; k < 8; k++) {
                 for (int l = 0; l < 8; l++) {
-                    if (ispravanPotez(tabla, i, j, k, l, potez) == true) {
-                        char staraFigura = tabla[i][j];
-                        char novaFigura = tabla[k][l];
-                        pomeriFiguru(tabla, i, j, k, l);
-                        if (jeSah(tabla, potez) == false) {
-                            tabla[i][j] = staraFigura;
-                            tabla[k][l] = novaFigura;
-                            return false;
+                    // Obicni potezi
+                    if (ispravanPotez(tabla, i, j, k, l, potez)) {
+                        if (bezbedanPotez(tabla, potez,
+                                         i, j, k, l, false)) {
+                            return true;
                         }
-                        tabla[i][j] = staraFigura;
-                        tabla[k][l] = novaFigura;
                     }
+                    // En passant
+                    char figura = tabla[i][j];
+                    if ((potez && figura == 'P') ||
+                        (!potez && figura == 'p')) {
 
+                        int smer = potez ? -1 : 1;
+                        char protivnickiPesak = potez ? 'p' : 'P';
+
+                        if (i == epRed &&
+                            l == epKolona &&
+                            std::abs(l - j) == 1 &&
+                            k == i + smer &&
+                            tabla[k][l] == '.' &&
+                            tabla[i][l] == protivnickiPesak) {
+                            if (bezbedanPotez(tabla, potez,
+                                             i, j, k, l, true)) {
+                                return true;
+                            }
+                        }
+                    }
                 }
             }
         }
     }
-    return true;
+    // Provera rokade
+    // Rokada ne moze da izbavi kralja koji je vec u sahu.
+    if (jeSah(tabla, potez) == false) {
+        int red = potez ? 7 : 0;
+        char kralj = potez ? 'K' : 'k';
+
+        if (tabla[red][4] == kralj) {
+            if (rokada(tabla, red, 4, red, 6,
+                       bkp, ckp, bt1p, bt2p, ct1p, ct2p)) {
+                return true;
+            }
+
+            if (rokada(tabla, red, 4, red, 2,
+                       bkp, ckp, bt1p, bt2p, ct1p, ct2p)) {
+                return true;
+            }
+        }
+    }
+    return false;
 }
-bool jePat(char tabla[8][8], bool potez) {
+
+
+bool jeSahMat(char tabla[8][8], bool potez, int epRed, int epKolona, bool bkp, bool ckp, bool bt1p, bool bt2p, bool ct1p, bool ct2p) {
+    if (jeSah(tabla, potez) == false) {
+        return false;
+    }
+    return !imaLegalnihPoteza(tabla, potez, epRed, epKolona, bkp, ckp, bt1p, bt2p, ct1p, ct2p);
+}
+
+bool jePat(char tabla[8][8], bool potez, int epRed, int epKolona, bool bkp, bool ckp, bool bt1p, bool bt2p, bool ct1p, bool ct2p) {
     if (jeSah(tabla, potez) == true) {
         return false;
     }
-    for (int i = 0; i < 8; i++) {
-        for (int j = 0; j < 8; j++) {
-            for (int k = 0; k < 8; k++) {
-                for (int l = 0; l < 8; l++) {
-                    if (ispravanPotez(tabla, i, j, k, l, potez) == true) {
-                        char staraFigura = tabla[i][j];
-                        char novaFigura = tabla[k][l];
-                        pomeriFiguru(tabla, i, j, k, l);
-                        if (jeSah(tabla, potez) == false) {
-                            tabla[i][j] = staraFigura;
-                            tabla[k][l] = novaFigura;
-                            return false;
-                        }
-                        tabla[i][j] = staraFigura;
-                        tabla[k][l] = novaFigura;
-                    }
+    return !imaLegalnihPoteza(tabla, potez, epRed, epKolona, bkp, ckp, bt1p, bt2p, ct1p, ct2p);
+}
 
+bool rokada(char tabla[8][8], int pred, int pkolona, int kred, int kkolona, bool bkp, bool ckp, bool bt1p, bool bt2p, bool ct1p, bool ct2p) {
+    //provera za bele
+    if (pred == 7 && pkolona == 4 && kred == 7 && kkolona == 6) {
+        if (bkp == false && bt2p == false && tabla[7][7] == 'R') {
+            if (tabla[7][5] == '.' && tabla[7][6] == '.') {
+                if (jeSah(tabla, true) == false) {
+                    tabla[7][4] = '.';
+                    tabla[7][5] = 'K';
+
+                    bool sah = jeSah(tabla, true);
+
+                    tabla[7][4] = 'K';
+                    tabla[7][5] = '.';
+
+                    if (sah == true) {
+                        return false;
+                    }
+                    tabla[7][4] = '.';
+                    tabla[7][6] = 'K';
+
+                    bool sah2 = jeSah(tabla, true);
+
+                    tabla[7][4] = 'K';
+                    tabla[7][6] = '.';
+
+                    if (sah2 == true) {
+                        return false;
+                    }
+                    return true;
                 }
             }
         }
     }
-    return true;
+    if (pred == 7 && pkolona == 4 && kred == 7 && kkolona == 2) {
+        if (bkp == false && bt1p == false && tabla[7][0] == 'R') {
+            if (tabla[7][1] == '.' && tabla[7][2] == '.' && tabla[7][3] == '.') {
+                if (jeSah(tabla, true) == false) {
+                    tabla[7][4] = '.';
+                    tabla[7][3] = 'K';
+
+                    bool sah = jeSah(tabla, true);
+
+                    tabla[7][4] = 'K';
+                    tabla[7][3] = '.';
+
+                    if (sah == true) {
+                        return false;
+                    }
+                    tabla[7][4] = '.';
+                    tabla[7][2] = 'K';
+
+                    bool sah2 = jeSah(tabla, true);
+
+                    tabla[7][4] = 'K';
+                    tabla[7][2] = '.';
+
+                    if (sah2 == true) {
+                        return false;
+                    }
+                    return true;
+                }
+            }
+        }
+    }
+    //provera za crne
+    if (pred == 0 && pkolona == 4 && kred == 0 && kkolona == 6) {
+        if (ckp == false && ct2p == false && tabla[0][7] == 'r') {
+            if (tabla[0][5] == '.' && tabla[0][6] == '.') {
+                if (jeSah(tabla, false) == false) {
+                    tabla[0][4] = '.';
+                    tabla[0][5] = 'k';
+
+                    bool sah = jeSah(tabla, false);
+
+                    tabla[0][4] = 'k';
+                    tabla[0][5] = '.';
+
+                    if (sah == true) {
+                        return false;
+                    }
+                    tabla[0][4] = '.';
+                    tabla[0][6] = 'k';
+
+                    bool sah2 = jeSah(tabla, false);
+
+                    tabla[0][4] = 'k';
+                    tabla[0][6] = '.';
+
+                    if (sah2 == true) {
+                        return false;
+                    }
+                    return true;
+                }
+            }
+        }
+    }
+    if (pred == 0 && pkolona == 4 && kred == 0 && kkolona == 2) {
+        if (ckp == false && ct1p == false && tabla[0][0] == 'r') {
+            if (tabla[0][1] == '.' && tabla[0][2] == '.' && tabla[0][3] == '.') {
+                if (jeSah(tabla, false) == false) {
+                    tabla[0][4] = '.';
+                    tabla[0][3] = 'k';
+
+                    bool sah = jeSah(tabla, false);
+
+                    tabla[0][4] = 'k';
+                    tabla[0][3] = '.';
+
+                    if (sah == true) {
+                        return false;
+                    }
+                    tabla[0][4] = '.';
+                    tabla[0][2] = 'k';
+
+                    bool sah2 = jeSah(tabla, false);
+
+                    tabla[0][4] = 'k';
+                    tabla[0][2] = '.';
+
+                    if (sah2 == true) {
+                        return false;
+                    }
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
 }
